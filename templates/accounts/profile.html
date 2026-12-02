@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_admin %}Admin Profile{% else %}My Profile{% endif %}{% endblock %}
+{% block content %}
+<div class="auth-card profile-card mx-auto">
+  <div class="text-center mb-4">
+    <div class="avatar mx-auto mb-2"><i class="bi bi-person-fill"></i></div>
+    <h2 class="mb-0">{{ user.full_name }}</h2>
+    <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+  </div>
+
+  <dl class="profile-list">
+    <dt>{% if is_admin %}Administrator Name{% else %}Student Name{% endif %}</dt>
+    <dd>{{ user.full_name }}</dd>
+    <dt>Email Address</dt>
+    <dd>{{ user.email }}</dd>
+    <dt>{% if is_admin %}Admin ID{% else %}Student ID{% endif %}</dt>
+    <dd>{{ user.student_id|default:"Not set yet" }}</dd>
+    <dt>Department</dt>
+    <dd>{{ user.department|default:"Not set yet" }}</dd>
+    <dt>{% if is_admin %}Contact Number{% else %}Contact Information{% endif %}</dt>
+    <dd>{{ user.contact_number|default:"Not set yet" }}</dd>
+  </dl>
+
+  <div class="d-grid gap-2">
+    <a href="{{ edit_url }}" class="btn btn-primary"><i class="bi bi-pencil-square me-1"></i>Edit Profile</a>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-dark w-100"><i class="bi bi-box-arrow-right me-1"></i>Log Out</button>
+    </form>
+    <a href="{{ back_url }}" class="btn btn-link text-dark"><i class="bi bi-arrow-left me-1"></i>Back</a>
+  </div>
+</div>
+{% endblock %}

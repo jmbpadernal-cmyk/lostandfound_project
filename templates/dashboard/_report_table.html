@@ -1,0 +1,58 @@
+<div class="table-wrap">
+  <div class="table-responsive">
+    <table class="table reports-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Item</th><th>Type</th><th>Category</th><th>Reported By</th>
+          <th>Submitted</th><th>Status</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+        <tr>
+          <td>
+            <a href="{% url 'item_detail' report.pk %}" class="fw-semibold text-decoration-none">{{ report.item_name }}</a>
+            <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ report.location }}</div>
+          </td>
+          <td><span class="badge-type badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span></td>
+          <td class="small">{{ report.get_category_display }}</td>
+          <td class="small">{{ report.user.full_name }}<div class="text-muted">{{ report.user.email }}</div></td>
+          <td class="small">{{ report.date_submitted|date:"M d, Y" }}</td>
+          <td><span class="badge-status status-{{ report.status }}">{{ report.get_status_display }}</span></td>
+          <td class="text-end text-nowrap">
+            {% if report.status == 'pending' or report.status == 'rejected' or report.status == 'resolved' %}
+              <form method="post" action="{% url 'report_status' report.pk %}" class="d-inline">
+                {% csrf_token %}<input type="hidden" name="action" value="approve">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <button class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i>
+                  {% if report.status == 'resolved' %}Reopen{% else %}Approve{% endif %}</button>
+              </form>
+            {% endif %}
+            {% if report.status == 'pending' or report.status == 'approved' %}
+              <form method="post" action="{% url 'report_status' report.pk %}" class="d-inline">
+                {% csrf_token %}<input type="hidden" name="action" value="reject">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <button class="btn btn-sm btn-outline-danger" title="Reject"><i class="bi bi-x-lg"></i> Reject</button>
+              </form>
+            {% endif %}
+            {% if report.status == 'approved' %}
+              <form method="post" action="{% url 'report_status' report.pk %}" class="d-inline">
+                {% csrf_token %}<input type="hidden" name="action" value="resolve">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <button class="btn btn-sm btn-primary" title="Mark as resolved"><i class="bi bi-patch-check"></i> Resolve</button>
+              </form>
+            {% endif %}
+            <form method="post" action="{% url 'report_delete' report.pk %}" class="d-inline"
+                  onsubmit="return confirm('Delete &quot;{{ report.item_name|escapejs }}&quot; permanently? This cannot be undone.');">
+              {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+              <button class="btn btn-sm btn-outline-secondary" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No reports found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

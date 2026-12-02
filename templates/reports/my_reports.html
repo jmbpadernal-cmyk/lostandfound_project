@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<h2 class="mb-1">My Reports</h2>
+<p class="text-muted-light mb-4">Review and check the current status of the lost and found reports you logged in the university portal.</p>
+
+<div class="status-tabs mb-3">
+  {% for value, label, count in tabs %}
+    <a href="{% if value %}?status={{ value }}{% else %}{% url 'my_reports' %}{% endif %}"
+       class="{% if value == current %}active{% endif %}">
+      {{ label }} <span class="count">{{ count }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+{% if page_obj %}
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table reports-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Item Name</th>
+            <th>Report Type</th>
+            <th>Date Submitted</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in page_obj %}
+          <tr>
+            <td class="fw-semibold">{{ report.item_name }}</td>
+            <td><span class="badge-type badge-{{ report.report_type }}">{{ report.get_report_type_display }}</span></td>
+            <td>{{ report.date_submitted|date:"M d, Y" }}</td>
+            <td><span class="badge-status status-{{ report.status }}">{{ report.get_status_display }}</span></td>
+            <td><a href="{% url 'item_detail' report.pk %}">View Details</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{% if current %}status={{ current }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{% if current %}status={{ current }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="auth-card mx-auto text-center">
+    <i class="bi bi-clipboard-x fs-1"></i>
+    <h5 class="mt-2">No reports here</h5>
+    <p class="small">{% if current %}You have no reports with this status.{% else %}You haven't submitted any reports yet.{% endif %}</p>
+    <a href="{% url 'report_lost' %}" class="btn btn-primary btn-sm">Report Lost Item</a>
+    <a href="{% url 'report_found' %}" class="btn btn-outline-dark btn-sm">Report Found Item</a>
+  </div>
+{% endif %}
+
+<div class="small text-muted-light mt-4">
+  <strong>Status guide:</strong>
+  <strong>Pending</strong>  waiting for administrator review ·
+  <strong>Approved</strong>  visible to all students ·
+  <strong>Rejected</strong>  not accepted by the administrator ·
+  <strong>Resolved</strong>  the item has been dealt with.
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-1">Admin Dashboard</h2>
+<p class="text-muted-light mb-4">Overview of all reports in the Lost &amp; Found system.</p>
+
+{% if pending_count %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-hourglass-split me-2"></i><strong>{{ pending_count }}</strong> report{{ pending_count|pluralize }} waiting for review.</span>
+    <a href="{% url 'admin_reports' %}?status=pending" class="btn btn-sm btn-dark">Review now</a>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {% for label, value, url, icon, kind in stat_cards %}
+  <div class="col-6 col-lg-4">
+    <a href="{{ url }}" class="stat-card stat-{{ kind }}">
+      <i class="bi {{ icon }} stat-icon"></i>
+      <div>
+        <div class="stat-value">{{ value }}</div>
+        <div class="stat-label">{{ label }}</div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h5 class="mb-0">Recent Reports</h5>
+  <a href="{% url 'admin_reports' %}" class="small">View all reports →</a>
+</div>
+{% include 'dashboard/_report_table.html' with reports=recent next_url=request.get_full_path %}
+{% endblock %}

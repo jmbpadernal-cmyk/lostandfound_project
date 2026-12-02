@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h2 class="mb-1">Welcome to Lost &amp; Found Portal</h2>
+<p class="text-muted-light mb-4">Explore and filter through all items reported lost or found across campus.</p>
+
+<form method="get" class="filter-bar mb-4">
+  <div class="row g-2">
+    <div class="col-lg-4">{{ form.q }}</div>
+    <div class="col-6 col-lg-2">{{ form.category }}</div>
+    <div class="col-6 col-lg-2">{{ form.report_type }}</div>
+    <div class="col-lg-2">{{ form.location }}</div>
+    <div class="col-lg-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-search"></i> Filter</button>
+      {% if has_filters %}<a class="btn btn-outline-light" href="{% url 'home' %}">Reset</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+<p class="small text-muted-light">{{ page_obj.paginator.count }} item{{ page_obj.paginator.count|pluralize }} found</p>
+
+{% if page_obj %}
+  <div class="row g-4">
+    {% for item in page_obj %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="item-card h-100">
+          {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.item_name }}" class="item-img">
+          {% else %}
+            <div class="item-img item-img-empty"><i class="bi bi-image"></i></div>
+          {% endif %}
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-muted">{{ item.get_category_display }}</span>
+              <span class="badge-type badge-{{ item.report_type }}">{{ item.get_report_type_display }}</span>
+            </div>
+            <h5 class="mb-2">{{ item.item_name }}</h5>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ item.location }}</div>
+            <div class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>Reported {{ item.date_submitted|date:"M d, Y" }}</div>
+            <a href="{% url 'item_detail' item.pk %}" class="btn btn-light w-100 btn-sm">View Details</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-4 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="auth-card mx-auto text-center">
+    <i class="bi bi-inbox fs-1"></i>
+    <h5 class="mt-2">No items found</h5>
+    <p class="mb-0 small">{% if has_filters %}Try different search words or reset the filters.{% else %}No approved reports yet.{% endif %}</p>
+  </div>
+{% endif %}
+{% endblock %}

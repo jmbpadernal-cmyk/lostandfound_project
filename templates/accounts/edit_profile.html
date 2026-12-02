@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<div class="auth-card mx-auto">
+  <h2 class="mb-1">Edit Profile</h2>
+  <p class="text-muted-light mb-4">Update your {% if is_admin %}administrator{% else %}student{% endif %} information.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'accounts/_form_fields.html' %}
+    <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+  </form>
+  <a href="{{ back_url }}" class="d-block text-center mt-3 small"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+{% endblock %}

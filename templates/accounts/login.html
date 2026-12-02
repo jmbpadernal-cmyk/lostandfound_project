@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth-card mx-auto">
+  <h2 class="mb-1">Login</h2>
+  <p class="text-muted-light mb-4">Access the Lost &amp; Found Portal.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include 'accounts/_form_fields.html' %}
+    <button type="submit" class="btn btn-primary w-100">Login</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3 small">
+    <a href="#" onclick="alert('Password reset will be added in a later phase.'); return false;">Forgot Password?</a>
+    <a href="{% url 'register' %}">Sign Up</a>
+  </div>
+  <hr class="border-secondary">
+  <a class="small" href="{% url 'admin_login' %}"><i class="bi bi-shield-lock me-1"></i>Administrator login</a>
+</div>
+{% endblock %}
